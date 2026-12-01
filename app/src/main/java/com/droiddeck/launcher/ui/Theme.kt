@@ -62,6 +62,7 @@ object Themes {
     const val PAPER = "paper"
     const val ICON_BLUE = "blue"
     const val ELECTRIC = "electric"
+    const val FRUTIGER_AERO = "frutiger_aero"
     const val INNER_GAMER = "inner_gamer"
     const val GRADIENT = "gradient"
     const val CUSTOM = "custom"
@@ -203,6 +204,13 @@ object Themes {
             onBackground = Color(0xFFEEF3FF), onSurfaceVariant = Color(0xFF8B9AB8),
             primary = Color(0xFF2E86FF), primary2 = Color(0xFF2684FF), onPrimary = Color(0xFF03111F), signal = Color(0xFF2E86FF),
             good = Color(0xFF4CD37F),
+        ),
+        Palette(
+            FRUTIGER_AERO, R.string.theme_frutiger_aero, R.string.theme_frutiger_aero_detail,
+            background = Color(0xFF0B63B0), surface = Color(0xFF1670BE), surfaceVariant = Color(0xFF1A78C6), line = Color(0xFF9FE9FF), line2 = Color(0xFFCFF6FF),
+            onBackground = Color(0xFFFFFFFF), onSurfaceVariant = Color(0xFFE6F7FF),
+            primary = Color(0xFF2BC6E8), primary2 = Color(0xFF1A8FD8), onPrimary = Color(0xFF021A2B), signal = Color(0xFF8AF5D2),
+            good = Color(0xFF39D98A),
         ),
         ThemeColors.trueBlack(DEFAULT_HIGHLIGHT),
         Palette(

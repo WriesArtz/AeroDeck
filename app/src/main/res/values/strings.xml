@@ -2008,6 +2008,8 @@
     <string name="theme_icon_blue_detail">Black ground, white type, the blue for everything selected, focused or pressed.</string>
     <string name="theme_electric">Electric navy</string>
     <string name="theme_electric_detail">The blue brighter, on surfaces that lean navy instead of grey.</string>
+    <string name="theme_frutiger_aero">Frutiger Aero</string>
+    <string name="theme_frutiger_aero_detail">Sky-blue glass, glossy highlights, light rays and rising bubbles, in the style of the Aero era.</string>
     <string name="theme_inner_gamer">Inner Gamer</string>
     <string name="theme_inner_gamer_detail">Colors that cycle through the rainbow. Follows Android\'s animation settings.</string>
     <string name="theme_rgb_speed">Speed</string>

@@ -104,7 +104,7 @@ internal fun SectionTitle(t: String, detail: String?) {
     }
 }
 
-@Composable internal fun Note(t: String) = Text(t, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().clip(Shape12).background(MaterialTheme.colorScheme.surface).border(1.dp, LocalPalette.current.line2, Shape12).padding(12.dp))
+@Composable internal fun Note(t: String) = Text(t, fontSize = 13.sp, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.fillMaxWidth().clip(Shape12).background(MaterialTheme.colorScheme.surface).aeroGlass(Shape12).border(1.dp, LocalPalette.current.line2, Shape12).padding(12.dp))
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
