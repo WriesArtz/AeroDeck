@@ -2010,6 +2010,15 @@
     <string name="theme_electric_detail">The blue brighter, on surfaces that lean navy instead of grey.</string>
     <string name="theme_frutiger_aero">Frutiger Aero</string>
     <string name="theme_frutiger_aero_detail">Sky-blue glass, glossy highlights, light rays and rising bubbles, in the style of the Aero era.</string>
+    <string name="aero_backdrop">Background</string>
+    <string name="aero_backdrop_hint_default">Animated sky with light rays and bubbles. Pick your own video, image or GIF.</string>
+    <string name="aero_backdrop_hint_video">Your video plays muted and on a loop behind the interface.</string>
+    <string name="aero_backdrop_hint_image">Your image or GIF is shown behind the interface.</string>
+    <string name="aero_backdrop_choose">Choose</string>
+    <string name="aero_backdrop_reset">Use default</string>
+    <string name="aero_backdrop_too_big">That file is too large. The limit is %1$d MB.</string>
+    <string name="aero_backdrop_unsupported">Pick a video, an image or a GIF.</string>
+    <string name="aero_backdrop_failed">Could not use that file as the background.</string>
     <string name="theme_inner_gamer">Inner Gamer</string>
     <string name="theme_inner_gamer_detail">Colors that cycle through the rainbow. Follows Android\'s animation settings.</string>
     <string name="theme_rgb_speed">Speed</string>

@@ -1803,6 +1803,15 @@
     <string name="theme_electric_detail">Un azul más vivo, sobre superficies que tiran a azul marino en vez de gris.</string>
     <string name="theme_frutiger_aero">Frutiger Aero</string>
     <string name="theme_frutiger_aero_detail">Cristal azul cielo, brillos, rayos de luz y burbujas que suben, al estilo de la era Aero.</string>
+    <string name="aero_backdrop">Fondo</string>
+    <string name="aero_backdrop_hint_default">Cielo animado con rayos de luz y burbujas. Elige tu propio video, imagen o GIF.</string>
+    <string name="aero_backdrop_hint_video">Tu video se reproduce sin sonido y en bucle detrás de la interfaz.</string>
+    <string name="aero_backdrop_hint_image">Tu imagen o GIF se muestra detrás de la interfaz.</string>
+    <string name="aero_backdrop_choose">Elegir</string>
+    <string name="aero_backdrop_reset">Usar el predeterminado</string>
+    <string name="aero_backdrop_too_big">Ese archivo es demasiado grande. El límite es de %1$d MB.</string>
+    <string name="aero_backdrop_unsupported">Elige un video, una imagen o un GIF.</string>
+    <string name="aero_backdrop_failed">No se pudo usar ese archivo como fondo.</string>
     <string name="theme_inner_gamer">Inner Gamer</string>
     <string name="theme_inner_gamer_detail">Colores que recorren el arcoíris. Respeta los ajustes de animación de Android.</string>
     <string name="theme_rgb_speed">Velocidad</string>
