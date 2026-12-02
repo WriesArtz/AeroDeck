@@ -36,6 +36,16 @@ class FrutigerAeroThemeTest {
         assertEquals(base.id, glass.id)
     }
 
+    @Test fun tintMixesIntoTheFillsAndEdgeScalesTheLines() {
+        val base = Themes.byId(Themes.FRUTIGER_AERO)
+        val dark = AeroStyle.TINTS.last()!!
+        val glass = base.withPanelOpacity(0.8f, dark, 0.5f, 0.5f)
+        assertTrue(glass.surface.luminance() < base.surface.luminance())
+        assertEquals(0.8f, glass.surface.alpha, 0.01f)
+        assertEquals(base.line.alpha * 0.5f, glass.line.alpha, 0.01f)
+        assertEquals(base.surface.copy(alpha = 0.8f), base.withPanelOpacity(0.8f, null, 0.5f, 1f).surface)
+    }
+
     @Test fun everyAeroThemeHasAScene() {
         for (id in Themes.AERO_IDS) assertTrue(aeroScene(id).sky.size >= 2)
         assertTrue(aeroScene(Themes.AERO_AQUARIUM).fish > 0)

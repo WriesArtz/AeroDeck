@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import android.content.Context
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
@@ -40,10 +41,14 @@ class Palette(
     val primary: Color, val primary2: Color, val onPrimary: Color, val signal: Color,
     val good: Color, val error: Color = Color(0xFFFF8A80), val warning: Color = Color(0xFFFFB547),
 ) {
-    fun withPanelOpacity(opacity: Float): Palette = Palette(
-        id, label, detail, background, surface.copy(alpha = opacity), surfaceVariant.copy(alpha = opacity), line, line2,
-        onBackground, onSurfaceVariant, primary, primary2, onPrimary, signal, good, error, warning,
-    )
+    fun withPanelOpacity(opacity: Float, tint: Color? = null, tintStrength: Float = 0f, edge: Float = 1f): Palette {
+        fun glass(c: Color) = (if (tint != null && tintStrength > 0f) lerp(c, tint, tintStrength) else c).copy(alpha = opacity)
+        return Palette(
+            id, label, detail, background, glass(surface), glass(surfaceVariant),
+            line.copy(alpha = (line.alpha * edge).coerceIn(0f, 1f)), line2.copy(alpha = (line2.alpha * edge).coerceIn(0f, 1f)),
+            onBackground, onSurfaceVariant, primary, primary2, onPrimary, signal, good, error, warning,
+        )
+    }
 }
 
 data class CustomThemeColors(
@@ -279,7 +284,7 @@ fun DroidDeckTheme(theme: String? = null, appScale: Int = AppUiPrefs.DEFAULT_SCA
     if (id == Themes.INNER_GAMER) InnerGamerHue(Themes.rgbSpeed)
     remember(context) { AeroStyle.load(context) }
     val base = Themes.byId(id)
-    val p = if (Themes.isAero(id)) base.withPanelOpacity(AeroStyle.opacity / 100f) else base
+    val p = if (Themes.isAero(id)) base.withPanelOpacity(AeroStyle.opacity / 100f, AeroStyle.TINTS[AeroStyle.tint], AeroStyle.tintStrength / 100f, AeroStyle.edge / 100f) else base
     val scheme = darkColorScheme(
         primary = p.primary, onPrimary = p.onPrimary, secondary = p.onSurfaceVariant,
         background = p.background, onBackground = p.onBackground,

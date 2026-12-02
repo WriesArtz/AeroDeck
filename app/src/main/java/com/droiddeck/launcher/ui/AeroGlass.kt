@@ -169,7 +169,7 @@ internal fun AeroBackdrop(modifier: Modifier = Modifier) {
                 else -> AeroImageBackdrop(custom.file, Modifier)
             }
         }
-        if (custom != null) Box(Modifier.fillMaxSize().background(Color(0x33062B52)))
+        if (AeroStyle.dim > 0) Box(Modifier.fillMaxSize().background(Color(0xFF062B52).copy(alpha = AeroStyle.dim / 100f)))
     }
 }
 
@@ -415,6 +415,6 @@ internal fun Modifier.aeroGlass(shape: Shape): Modifier {
                 ),
             )
         }
-        drawOutline(outline, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.95f * k), Color.White.copy(alpha = 0.25f * k))), style = Stroke(width = 1.2f))
+        drawOutline(outline, Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.95f * k * AeroStyle.edge / 100f), Color.White.copy(alpha = 0.25f * k * AeroStyle.edge / 100f))), style = Stroke(width = 1.2f))
     }
 }

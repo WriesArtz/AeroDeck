@@ -20,7 +20,7 @@ import com.droiddeck.launcher.R
 import kotlinx.coroutines.launch
 
 @Composable
-internal fun AeroBackdropRows() {
+internal fun AeroBackdropRows(host: MenuHost) {
     val context = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     var working by remember { mutableStateOf(false) }
@@ -56,6 +56,22 @@ internal fun AeroBackdropRows() {
         stringResource(R.string.aero_blur), stringResource(R.string.aero_blur_hint),
         AeroStyle.blur, 0..AeroStyle.BLUR_MAX, step = 1, enabled = Build.VERSION.SDK_INT >= 31, format = { if (it == 0) context.getString(R.string.aero_off) else "$it" },
     ) { AeroStyle.setBlur(context, it) }
+    ChoiceRow(
+        host, "aero-tint", stringResource(R.string.aero_tint), stringResource(R.string.aero_tint_hint),
+        AeroStyle.TINTS.indices.map { it to stringResource(tintLabels[it]) }, AeroStyle.tint,
+    ) { AeroStyle.setTint(context, it) }
+    SliderRow(
+        stringResource(R.string.aero_tint_strength), null,
+        AeroStyle.tintStrength, 0..AeroStyle.TINT_MAX, step = 5, enabled = AeroStyle.tint != 0, format = { "$it%" },
+    ) { AeroStyle.setTintStrength(context, it) }
+    SliderRow(
+        stringResource(R.string.aero_edge), null,
+        AeroStyle.edge, 0..100, step = 5, format = { "$it%" },
+    ) { AeroStyle.setEdge(context, it) }
+    SliderRow(
+        stringResource(R.string.aero_dim), stringResource(R.string.aero_dim_hint),
+        AeroStyle.dim, 0..AeroStyle.DIM_MAX, step = 5, format = { "$it%" },
+    ) { AeroStyle.setDim(context, it) }
     SliderRow(
         stringResource(R.string.aero_shine), null,
         AeroStyle.shine, 0..100, step = 5, format = { "$it%" },
@@ -77,3 +93,8 @@ internal fun AeroBackdropRows() {
         }
     }
 }
+
+private val tintLabels = listOf(
+    R.string.aero_tint_theme, R.string.aero_tint_aqua, R.string.aero_tint_mint, R.string.aero_tint_pink,
+    R.string.aero_tint_violet, R.string.aero_tint_amber, R.string.aero_tint_dark,
+)
