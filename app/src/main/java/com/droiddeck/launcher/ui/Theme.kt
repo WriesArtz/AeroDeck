@@ -284,7 +284,7 @@ fun DroidDeckTheme(theme: String? = null, appScale: Int = AppUiPrefs.DEFAULT_SCA
     if (id == Themes.INNER_GAMER) InnerGamerHue(Themes.rgbSpeed)
     remember(context) { AeroStyle.load(context) }
     val base = Themes.byId(id)
-    val p = if (Themes.isAero(id)) base.withPanelOpacity(AeroStyle.opacity / 100f, AeroStyle.TINTS[AeroStyle.tint], AeroStyle.tintStrength / 100f, AeroStyle.edge / 100f) else base
+    val p = if (Themes.isAero(id)) base.withPanelOpacity(AeroStyle.opacity / 100f, AeroStyle.tintColor(), AeroStyle.tintStrength / 100f, AeroStyle.edge / 100f) else base
     val scheme = darkColorScheme(
         primary = p.primary, onPrimary = p.onPrimary, secondary = p.onSurfaceVariant,
         background = p.background, onBackground = p.onBackground,

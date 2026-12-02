@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -58,8 +59,16 @@ internal fun AeroBackdropRows(host: MenuHost) {
     ) { AeroStyle.setBlur(context, it) }
     ChoiceRow(
         host, "aero-tint", stringResource(R.string.aero_tint), stringResource(R.string.aero_tint_hint),
-        AeroStyle.TINTS.indices.map { it to stringResource(tintLabels[it]) }, AeroStyle.tint,
+        (0..AeroStyle.CUSTOM_TINT_INDEX).map { it to stringResource(tintLabels[it]) }, AeroStyle.tint,
     ) { AeroStyle.setTint(context, it) }
+    var pickingTint by remember { mutableStateOf(false) }
+    val tintWheelLabel = stringResource(R.string.aero_tint_wheel)
+    SettingsRow(tintWheelLabel, stringResource(R.string.aero_tint_wheel_hint)) {
+        ColorCube(AeroStyle.tintColor() ?: Color(AeroStyle.customTint), tintWheelLabel) { pickingTint = true }
+    }
+    if (pickingTint) ColorPickerDialog(tintWheelLabel, AeroStyle.customTint, onDismiss = { pickingTint = false }) { argb ->
+        AeroStyle.setCustomTint(context, argb)
+    }
     SliderRow(
         stringResource(R.string.aero_tint_strength), null,
         AeroStyle.tintStrength, 0..AeroStyle.TINT_MAX, step = 5, enabled = AeroStyle.tint != 0, format = { "$it%" },
@@ -96,5 +105,5 @@ internal fun AeroBackdropRows(host: MenuHost) {
 
 private val tintLabels = listOf(
     R.string.aero_tint_theme, R.string.aero_tint_aqua, R.string.aero_tint_mint, R.string.aero_tint_pink,
-    R.string.aero_tint_violet, R.string.aero_tint_amber, R.string.aero_tint_dark,
+    R.string.aero_tint_violet, R.string.aero_tint_amber, R.string.aero_tint_dark, R.string.aero_tint_custom,
 )

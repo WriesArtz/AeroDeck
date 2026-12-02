@@ -2025,8 +2025,8 @@
     <string name="theme_aero_lagoon_detail">Turquoise tropical water with silver fish, drifting bubbles and sunlit rays.</string>
     <string name="theme_aero_deep">Aero Deep Sea</string>
     <string name="theme_aero_deep_detail">Dark ocean blue with glowing fish and floating light particles.</string>
-    <string name="aero_opacity">Panel opacity</string>
-    <string name="aero_opacity_hint">How see-through the panels are. Lower values show more of the background.</string>
+    <string name="aero_opacity">Glass opacity</string>
+    <string name="aero_opacity_hint">How see-through the glass is. Lower values show more of the background.</string>
     <string name="aero_blur">Background blur</string>
     <string name="aero_blur_hint">Softens the background behind the panels for a frosted look. Needs Android 12 or newer.</string>
     <string name="aero_shine">Glass shine</string>
@@ -2042,6 +2042,9 @@
     <string name="aero_tint_violet">Violet</string>
     <string name="aero_tint_amber">Amber</string>
     <string name="aero_tint_dark">Dark navy</string>
+    <string name="aero_tint_custom">Custom (color wheel)</string>
+    <string name="aero_tint_wheel">Tint color</string>
+    <string name="aero_tint_wheel_hint">Pick any color with the color wheel. It becomes the custom tint.</string>
     <string name="aero_tint_strength">Tint strength</string>
     <string name="aero_edge">Glass edge</string>
     <string name="aero_dim">Background dimming</string>

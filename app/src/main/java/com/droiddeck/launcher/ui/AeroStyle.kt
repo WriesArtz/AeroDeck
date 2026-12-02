@@ -22,6 +22,8 @@ object AeroStyle {
     val TINTS: List<Color?> = listOf(
         null, Color(0xFF35D0F0), Color(0xFF3FE0B5), Color(0xFFFF8FC8), Color(0xFF9B7BFF), Color(0xFFFFC04D), Color(0xFF031A33),
     )
+    const val DEFAULT_CUSTOM_TINT = 0xFF35D0F0.toInt()
+    val CUSTOM_TINT_INDEX = TINTS.size
     const val DEFAULT_OPACITY = 85
     const val DEFAULT_SHINE = 60
     const val DEFAULT_MOTION = 100
@@ -42,6 +44,14 @@ object AeroStyle {
         private set
     var tintStrength by mutableIntStateOf(DEFAULT_TINT_STRENGTH)
         private set
+    var customTint by mutableIntStateOf(DEFAULT_CUSTOM_TINT)
+        private set
+
+    fun tintColor(): Color? = when {
+        tint == 0 -> null
+        tint == CUSTOM_TINT_INDEX -> Color(customTint)
+        else -> TINTS[tint]
+    }
 
     private var loaded = false
 
@@ -54,7 +64,8 @@ object AeroStyle {
         motion = SessionPrefs.aeroSetting(context, "motion", DEFAULT_MOTION).coerceIn(0, 100)
         dim = SessionPrefs.aeroSetting(context, "dim", DEFAULT_DIM).coerceIn(0, DIM_MAX)
         edge = SessionPrefs.aeroSetting(context, "edge", DEFAULT_EDGE).coerceIn(0, 100)
-        tint = SessionPrefs.aeroSetting(context, "tint", 0).coerceIn(0, TINTS.lastIndex)
+        tint = SessionPrefs.aeroSetting(context, "tint", 0).coerceIn(0, CUSTOM_TINT_INDEX)
+        customTint = SessionPrefs.aeroSetting(context, "tintColor", DEFAULT_CUSTOM_TINT)
         tintStrength = SessionPrefs.aeroSetting(context, "tintStrength", DEFAULT_TINT_STRENGTH).coerceIn(0, TINT_MAX)
     }
 
@@ -69,8 +80,15 @@ object AeroStyle {
     }
 
     fun setTint(context: Context, value: Int) {
-        tint = value.coerceIn(0, TINTS.lastIndex)
+        tint = value.coerceIn(0, CUSTOM_TINT_INDEX)
         SessionPrefs.setAeroSetting(context, "tint", tint)
+    }
+
+    fun setCustomTint(context: Context, argb: Int) {
+        customTint = argb or 0xFF000000.toInt()
+        SessionPrefs.setAeroSetting(context, "tintColor", customTint)
+        setTint(context, CUSTOM_TINT_INDEX)
+        if (tintStrength == 0) setTintStrength(context, DEFAULT_TINT_STRENGTH)
     }
 
     fun setTintStrength(context: Context, value: Int) {
@@ -106,6 +124,8 @@ object AeroStyle {
         setDim(context, DEFAULT_DIM)
         setEdge(context, DEFAULT_EDGE)
         setTint(context, 0)
+        SessionPrefs.setAeroSetting(context, "tintColor", DEFAULT_CUSTOM_TINT)
+        customTint = DEFAULT_CUSTOM_TINT
         setTintStrength(context, DEFAULT_TINT_STRENGTH)
     }
 }
