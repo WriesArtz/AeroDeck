@@ -448,6 +448,7 @@ internal fun SetupPanel(
                                 if (s.theme == Themes.CUSTOM) CustomColorRows()
                                 if (s.theme == Themes.TRUE_BLACK) HighlightColorRow()
                                 if (Themes.isAero(s.theme)) AeroBackdropRows(host)
+                                MenuMediaRows()
                                 ChoiceRow(
                                     host, "app-scale", stringResource(R.string.setup_app_scale), stringResource(R.string.setup_app_scale_hint),
                                     com.droiddeck.launcher.core.AppUiPrefs.scales.map { percent ->

@@ -1716,6 +1716,12 @@ object SessionPrefs {
         prefs(context).edit().apply { if (path == null) remove("aeroBackdrop") else putString("aeroBackdrop", path) }.apply()
     }
 
+    fun menuMediaPath(context: Context, key: String): String? = prefs(context).getString("menuMedia.$key", null)
+
+    fun setMenuMediaPath(context: Context, key: String, path: String?) {
+        prefs(context).edit().apply { if (path == null) remove("menuMedia.$key") else putString("menuMedia.$key", path) }.apply()
+    }
+
     fun aeroSetting(context: Context, key: String, default: Int): Int = prefs(context).getInt("aero.$key", default)
 
     fun setAeroSetting(context: Context, key: String, value: Int) {
