@@ -1716,6 +1716,12 @@ object SessionPrefs {
         prefs(context).edit().apply { if (path == null) remove("aeroBackdrop") else putString("aeroBackdrop", path) }.apply()
     }
 
+    fun aeroSetting(context: Context, key: String, default: Int): Int = prefs(context).getInt("aero.$key", default)
+
+    fun setAeroSetting(context: Context, key: String, value: Int) {
+        prefs(context).edit().putInt("aero.$key", value).apply()
+    }
+
     fun gradientColors(context: Context): Pair<Int, Int> = prefs(context).let {
         it.getInt("gradientPrimary", com.droiddeck.launcher.ui.Themes.DEFAULT_PRIMARY) to
             it.getInt("gradientSecondary", com.droiddeck.launcher.ui.Themes.DEFAULT_SECONDARY)

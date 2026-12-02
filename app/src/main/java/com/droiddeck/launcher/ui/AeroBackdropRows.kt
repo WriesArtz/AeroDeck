@@ -1,5 +1,6 @@
 package com.droiddeck.launcher.ui
 
+import android.os.Build
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -47,6 +48,25 @@ internal fun AeroBackdropRows() {
             else -> R.string.aero_backdrop_hint_image
         },
     )
+    SliderRow(
+        stringResource(R.string.aero_opacity), stringResource(R.string.aero_opacity_hint),
+        AeroStyle.opacity, AeroStyle.OPACITY_MIN..AeroStyle.OPACITY_MAX, step = 5, format = { "$it%" },
+    ) { AeroStyle.setOpacity(context, it) }
+    SliderRow(
+        stringResource(R.string.aero_blur), stringResource(R.string.aero_blur_hint),
+        AeroStyle.blur, 0..AeroStyle.BLUR_MAX, step = 1, enabled = Build.VERSION.SDK_INT >= 31, format = { if (it == 0) context.getString(R.string.aero_off) else "$it" },
+    ) { AeroStyle.setBlur(context, it) }
+    SliderRow(
+        stringResource(R.string.aero_shine), null,
+        AeroStyle.shine, 0..100, step = 5, format = { "$it%" },
+    ) { AeroStyle.setShine(context, it) }
+    SliderRow(
+        stringResource(R.string.aero_motion), stringResource(R.string.aero_motion_hint),
+        AeroStyle.motion, 0..100, step = 10, format = { if (it == 0) context.getString(R.string.aero_off) else "$it%" },
+    ) { AeroStyle.setMotion(context, it) }
+    SettingsRow(stringResource(R.string.aero_style_reset), null) {
+        SecondaryButton(stringResource(R.string.aero_style_reset_button)) { AeroStyle.reset(context) }
+    }
     SettingsRow(stringResource(R.string.aero_backdrop), hint) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier) {
             SecondaryButton(

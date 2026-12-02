@@ -39,7 +39,12 @@ class Palette(
     val onBackground: Color, val onSurfaceVariant: Color,
     val primary: Color, val primary2: Color, val onPrimary: Color, val signal: Color,
     val good: Color, val error: Color = Color(0xFFFF8A80), val warning: Color = Color(0xFFFFB547),
-)
+) {
+    fun withPanelOpacity(opacity: Float): Palette = Palette(
+        id, label, detail, background, surface.copy(alpha = opacity), surfaceVariant.copy(alpha = opacity), line, line2,
+        onBackground, onSurfaceVariant, primary, primary2, onPrimary, signal, good, error, warning,
+    )
+}
 
 data class CustomThemeColors(
     val background: Int = 0xFF0A0B0D.toInt(),
@@ -63,6 +68,13 @@ object Themes {
     const val ICON_BLUE = "blue"
     const val ELECTRIC = "electric"
     const val FRUTIGER_AERO = "frutiger_aero"
+    const val AERO_AQUARIUM = "frutiger_aquarium"
+    const val AERO_LAGOON = "frutiger_lagoon"
+    const val AERO_DEEP = "frutiger_deep"
+    val AERO_IDS = setOf(FRUTIGER_AERO, AERO_AQUARIUM, AERO_LAGOON, AERO_DEEP)
+
+    fun isAero(id: String) = id in AERO_IDS
+
     const val INNER_GAMER = "inner_gamer"
     const val GRADIENT = "gradient"
     const val CUSTOM = "custom"
@@ -212,6 +224,27 @@ object Themes {
             primary = Color(0xFF2BC6E8), primary2 = Color(0xFF1A8FD8), onPrimary = Color(0xFF021A2B), signal = Color(0xFF8AF5D2),
             good = Color(0xFF39D98A),
         ),
+        Palette(
+            AERO_AQUARIUM, R.string.theme_aero_aquarium, R.string.theme_aero_aquarium_detail,
+            background = Color(0xFF0A5FA8), surface = Color(0xFF0E6DB8), surfaceVariant = Color(0xFF1479C4), line = Color(0xFF8FE6FF), line2 = Color(0xFFC9F4FF),
+            onBackground = Color(0xFFFFFFFF), onSurfaceVariant = Color(0xFFE6F7FF),
+            primary = Color(0xFF35D0F0), primary2 = Color(0xFF1C9BE0), onPrimary = Color(0xFF021A2B), signal = Color(0xFF7DF2FF),
+            good = Color(0xFF39D98A),
+        ),
+        Palette(
+            AERO_LAGOON, R.string.theme_aero_lagoon, R.string.theme_aero_lagoon_detail,
+            background = Color(0xFF06706E), surface = Color(0xFF0A7A78), surfaceVariant = Color(0xFF108582), line = Color(0xFFA6F5E0), line2 = Color(0xFFD2FBEF),
+            onBackground = Color(0xFFFFFFFF), onSurfaceVariant = Color(0xFFE6FFF8),
+            primary = Color(0xFF3FE0B5), primary2 = Color(0xFF1DB894), onPrimary = Color(0xFF02221B), signal = Color(0xFFB8FFE8),
+            good = Color(0xFF7CF29A),
+        ),
+        Palette(
+            AERO_DEEP, R.string.theme_aero_deep, R.string.theme_aero_deep_detail,
+            background = Color(0xFF03203F), surface = Color(0xFF0A3566), surfaceVariant = Color(0xFF0F4378), line = Color(0xFF5CC8FF), line2 = Color(0xFF9EDFFF),
+            onBackground = Color(0xFFFFFFFF), onSurfaceVariant = Color(0xFFCFE8FF),
+            primary = Color(0xFF3DD6F5), primary2 = Color(0xFF1AA8D8), onPrimary = Color(0xFF021A2B), signal = Color(0xFF5CF0E0),
+            good = Color(0xFF39D98A),
+        ),
         ThemeColors.trueBlack(DEFAULT_HIGHLIGHT),
         Palette(
             WHITE_RED, R.string.theme_white_red, R.string.theme_white_red_detail,
@@ -244,7 +277,9 @@ fun DroidDeckTheme(theme: String? = null, appScale: Int = AppUiPrefs.DEFAULT_SCA
     remember(context) { Themes.loadGradient(context) }
     val id = theme ?: SessionPrefs.theme(context)
     if (id == Themes.INNER_GAMER) InnerGamerHue(Themes.rgbSpeed)
-    val p = Themes.byId(id)
+    remember(context) { AeroStyle.load(context) }
+    val base = Themes.byId(id)
+    val p = if (Themes.isAero(id)) base.withPanelOpacity(AeroStyle.opacity / 100f) else base
     val scheme = darkColorScheme(
         primary = p.primary, onPrimary = p.onPrimary, secondary = p.onSurfaceVariant,
         background = p.background, onBackground = p.onBackground,

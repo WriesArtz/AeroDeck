@@ -697,7 +697,7 @@ private fun FrontEndScreenBody(s: FrontEndState, a: FrontEndActions, page: (@Com
             .windowInsetsPadding(if (s.launcherFullscreen) WindowInsets.displayCutout else WindowInsets.systemBars)
             .onFocusChanged { anyFocused = it.hasFocus },
     ) {
-        if (LocalPalette.current.id == Themes.FRUTIGER_AERO) AeroBackdrop()
+        if (Themes.isAero(LocalPalette.current.id)) AeroBackdrop()
         val bottomNavigation = maxHeight > maxWidth
         LaunchedEffect(processSettingsPageVisible) {
             if (processSettingsPageVisible) return@LaunchedEffect
