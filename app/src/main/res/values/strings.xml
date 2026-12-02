@@ -2027,6 +2027,8 @@
     <string name="theme_aero_deep_detail">Dark ocean blue with glowing fish and floating light particles.</string>
     <string name="aero_opacity">Glass opacity</string>
     <string name="aero_opacity_hint">How see-through the glass is. Lower values show more of the background.</string>
+    <string name="aero_frost">Frosted glass</string>
+    <string name="aero_frost_hint">Blurs the background behind the cards and bars while the background itself stays sharp. Works with the built-in scenes and your own images and GIFs; videos are not blurred behind cards.</string>
     <string name="aero_blur">Background blur</string>
     <string name="aero_blur_hint">Softens the background behind the panels for a frosted look. Needs Android 12 or newer.</string>
     <string name="aero_shine">Glass shine</string>

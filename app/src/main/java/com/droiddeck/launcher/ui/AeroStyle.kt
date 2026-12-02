@@ -24,6 +24,7 @@ object AeroStyle {
     )
     const val DEFAULT_CUSTOM_TINT = 0xFF35D0F0.toInt()
     val CUSTOM_TINT_INDEX = TINTS.size
+    const val DEFAULT_FROST = 50
     const val DEFAULT_OPACITY = 85
     const val DEFAULT_SHINE = 60
     const val DEFAULT_MOTION = 100
@@ -35,6 +36,8 @@ object AeroStyle {
     var shine by mutableIntStateOf(DEFAULT_SHINE)
         private set
     var motion by mutableIntStateOf(DEFAULT_MOTION)
+        private set
+    var frost by mutableIntStateOf(DEFAULT_FROST)
         private set
     var dim by mutableIntStateOf(DEFAULT_DIM)
         private set
@@ -62,11 +65,17 @@ object AeroStyle {
         blur = SessionPrefs.aeroSetting(context, "blur", 0).coerceIn(0, BLUR_MAX)
         shine = SessionPrefs.aeroSetting(context, "shine", DEFAULT_SHINE).coerceIn(0, 100)
         motion = SessionPrefs.aeroSetting(context, "motion", DEFAULT_MOTION).coerceIn(0, 100)
+        frost = SessionPrefs.aeroSetting(context, "frost", DEFAULT_FROST).coerceIn(0, 100)
         dim = SessionPrefs.aeroSetting(context, "dim", DEFAULT_DIM).coerceIn(0, DIM_MAX)
         edge = SessionPrefs.aeroSetting(context, "edge", DEFAULT_EDGE).coerceIn(0, 100)
         tint = SessionPrefs.aeroSetting(context, "tint", 0).coerceIn(0, CUSTOM_TINT_INDEX)
         customTint = SessionPrefs.aeroSetting(context, "tintColor", DEFAULT_CUSTOM_TINT)
         tintStrength = SessionPrefs.aeroSetting(context, "tintStrength", DEFAULT_TINT_STRENGTH).coerceIn(0, TINT_MAX)
+    }
+
+    fun setFrost(context: Context, value: Int) {
+        frost = value.coerceIn(0, 100)
+        SessionPrefs.setAeroSetting(context, "frost", frost)
     }
 
     fun setDim(context: Context, value: Int) {
@@ -122,6 +131,7 @@ object AeroStyle {
         setShine(context, DEFAULT_SHINE)
         setMotion(context, DEFAULT_MOTION)
         setDim(context, DEFAULT_DIM)
+        setFrost(context, DEFAULT_FROST)
         setEdge(context, DEFAULT_EDGE)
         setTint(context, 0)
         SessionPrefs.setAeroSetting(context, "tintColor", DEFAULT_CUSTOM_TINT)

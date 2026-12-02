@@ -16,6 +16,11 @@ import android.widget.ImageView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInRoot
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
@@ -161,7 +166,24 @@ internal fun AeroBackdrop(modifier: Modifier = Modifier) {
     val scene = aeroScene(LocalPalette.current.id)
     val blur = AeroStyle.blur
     val blurred = if (blur > 0 && Build.VERSION.SDK_INT >= 31) Modifier.blur(blur.dp, BlurredEdgeTreatment.Unbounded) else Modifier
-    Box(modifier.fillMaxSize()) {
+    val frost = AeroStyle.frost
+    val sceneSky = if (custom == null) scene.sky else null
+    SideEffect { AeroFrostSource.sky = sceneSky }
+    LaunchedEffect(custom?.file, custom?.video, frost) {
+        val chosen = custom
+        if (chosen == null || chosen.video || frost <= 0) {
+            AeroFrostSource.image = null
+            return@LaunchedEffect
+        }
+        delay(150)
+        AeroFrostSource.image = withContext(Dispatchers.IO) { decodeFrostBitmap(chosen.file, frostEdge(frost)) }
+    }
+    Box(
+        modifier.fillMaxSize().onGloballyPositioned {
+            AeroFrostSource.origin = it.positionInRoot()
+            AeroFrostSource.size = it.size
+        },
+    ) {
         Box(Modifier.fillMaxSize().then(blurred)) {
             when {
                 custom == null -> AeroSceneBackdrop(scene, Modifier)

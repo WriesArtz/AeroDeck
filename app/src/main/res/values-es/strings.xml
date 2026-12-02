@@ -1820,6 +1820,8 @@
     <string name="theme_aero_deep_detail">Azul oscuro de océano con peces luminosos y partículas de luz flotando.</string>
     <string name="aero_opacity">Opacidad del cristal</string>
     <string name="aero_opacity_hint">Qué tan transparente es el cristal. Con valores bajos se ve más del fondo.</string>
+    <string name="aero_frost">Cristal esmerilado</string>
+    <string name="aero_frost_hint">Desenfoca el fondo detrás de las tarjetas y las barras, mientras el fondo se mantiene nítido. Funciona con las escenas incluidas y con tus imágenes y GIF; los videos no se desenfocan detrás de las tarjetas.</string>
     <string name="aero_blur">Desenfoque del fondo</string>
     <string name="aero_blur_hint">Suaviza el fondo detrás de los paneles para un efecto de cristal esmerilado. Requiere Android 12 o superior.</string>
     <string name="aero_shine">Brillo del cristal</string>

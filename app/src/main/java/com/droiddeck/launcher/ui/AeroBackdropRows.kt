@@ -54,6 +54,10 @@ internal fun AeroBackdropRows(host: MenuHost) {
         AeroStyle.opacity, AeroStyle.OPACITY_MIN..AeroStyle.OPACITY_MAX, step = 5, format = { "$it%" },
     ) { AeroStyle.setOpacity(context, it) }
     SliderRow(
+        stringResource(R.string.aero_frost), stringResource(R.string.aero_frost_hint),
+        AeroStyle.frost, 0..100, step = 5, format = { if (it == 0) context.getString(R.string.aero_off) else "$it%" },
+    ) { AeroStyle.setFrost(context, it) }
+    SliderRow(
         stringResource(R.string.aero_blur), stringResource(R.string.aero_blur_hint),
         AeroStyle.blur, 0..AeroStyle.BLUR_MAX, step = 1, enabled = Build.VERSION.SDK_INT >= 31, format = { if (it == 0) context.getString(R.string.aero_off) else "$it" },
     ) { AeroStyle.setBlur(context, it) }
