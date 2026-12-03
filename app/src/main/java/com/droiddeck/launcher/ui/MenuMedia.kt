@@ -168,6 +168,11 @@ private fun IntroVideo(file: File, onDone: () -> Unit) {
             player[0] = null
         }
     }
+    val glide = LocalFocusGlide.current
+    DisposableEffect(glide) {
+        glide?.hidden = true
+        onDispose { glide?.hidden = false }
+    }
     BackHandler { done.value() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     Box(

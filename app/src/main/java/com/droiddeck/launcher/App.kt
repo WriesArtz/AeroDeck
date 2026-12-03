@@ -24,6 +24,12 @@ class App : Application() {
         com.droiddeck.launcher.session.Onboarding.attach(this)
         Thread({ runCatching { EnhancedSessionLogShare.cleanupAbandonedStages(this) } }, "diagnostic-stage-cleanup").start()
         com.droiddeck.launcher.ui.Themes.loadGradient(this)
+        getSharedPreferences("aero-first-run", MODE_PRIVATE).let { once ->
+            if (!once.getBoolean("watermark-off", false)) {
+                runCatching { com.droiddeck.launcher.session.BuildWatermarkSetting.setEnabled(this, false) }
+                once.edit().putBoolean("watermark-off", true).apply()
+            }
+        }
         com.droiddeck.launcher.ui.BuildWatermark.install(this)
         HomeApp.trackRecents(this)
         val process = if (android.os.Build.VERSION.SDK_INT >= 28) Application.getProcessName()

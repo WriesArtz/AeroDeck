@@ -24,6 +24,7 @@ import kotlin.math.sqrt
 internal fun LogoThrobber(modifier: Modifier = Modifier, running: Boolean = true) {
     val ink = MaterialTheme.colorScheme.onBackground
     val ball = LocalPalette.current.signal
+    val aero = Themes.isAero(LocalPalette.current.id)
     val loop = rememberInfiniteTransition(label = "throbber")
         .animateFloat(0f, 1f, infiniteRepeatable(tween(LOOP_MS, easing = LinearEasing)), label = "loop")
     val still = !running || Motion.scale == 0f
@@ -51,11 +52,26 @@ internal fun LogoThrobber(modifier: Modifier = Modifier, running: Boolean = true
         val centre = px(LogoShape.CX, LogoShape.CY)
         LogoShape.left(left, bend, ::px)
         LogoShape.right(right, ::px)
-        rotate(turn, centre) {
-            drawPath(left, ink)
-            drawPath(right, ink)
+        if (aero) {
+            val r = LogoShape.BALL * s * (0.9f + 0.1f * ballScale)
+            drawCircle(
+                androidx.compose.ui.graphics.Brush.radialGradient(
+                    listOf(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.85f), ball, ball.copy(alpha = 0.5f)),
+                    center = Offset(centre.x - r * 0.3f, centre.y - r * 0.35f), radius = r * 1.5f,
+                ),
+                r, centre,
+            )
+            drawCircle(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.6f), r, centre, style = androidx.compose.ui.graphics.drawscope.Stroke(width = r * 0.06f))
+            rotate(turn, centre) {
+                drawCircle(androidx.compose.ui.graphics.Color.White.copy(alpha = 0.7f), r * 0.14f, Offset(centre.x - r * 0.45f, centre.y - r * 0.5f))
+            }
+        } else {
+            rotate(turn, centre) {
+                drawPath(left, ink)
+                drawPath(right, ink)
+            }
+            drawCircle(ball, radius = LogoShape.BALL * s * ballScale, center = centre)
         }
-        drawCircle(ball, radius = LogoShape.BALL * s * ballScale, center = centre)
     }
 }
 
@@ -75,7 +91,7 @@ internal object LogoShape {
     const val CX = 63.98f
     const val CY = 111.86f
     const val BALL = 55.98f
-    private const val OUTER = 111.86f
+    internal const val OUTER = 111.86f
     private const val INNER = 71.81f
     private const val SQUARE_X = -31.98f
     private const val SPLIT_LEFT = 56.055f
