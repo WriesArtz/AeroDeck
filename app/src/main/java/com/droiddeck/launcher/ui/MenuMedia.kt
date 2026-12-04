@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -74,6 +75,9 @@ object MenuMediaStore {
     /** "v:<video id>" or "p:<playlist id>" when the menu music comes from a YouTube link. */
     var youtube by mutableStateOf<String?>(null)
         private set
+
+    /** True while the intro video is on screen; the YouTube player waits for it. */
+    var introPlaying by mutableStateOf(false)
 
     /** Set once the intro has started in this process, so recreating the screen does not replay it. */
     var introStarted = false
@@ -175,8 +179,10 @@ internal fun MenuMediaHost() {
     }
     if (playing && intro != null) IntroVideo(intro) { playing = false }
     val allowed = !(playing && intro != null)
-    val link = MenuMediaStore.youtube
-    if (link != null) YouTubeMusic(link, allowed) else MenuMusic(allowed)
+    SideEffect { MenuMediaStore.introPlaying = !allowed }
+    if (MenuMediaStore.youtube != null) {
+        if (!Themes.isAero(LocalPalette.current.id)) YouTubeLayer()
+    } else MenuMusic(allowed)
 }
 
 private val VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")
@@ -222,27 +228,40 @@ private fun youtubeHtml(target: String, volume: Int): String {
         "</script></body></html>"
 }
 
-/**
- * Plays the YouTube link in YouTube's own embedded player. YouTube requires that player to stay visible (at least 200 x 200), so it sits
- * in a corner while the music plays; leaving the launcher, or starting the intro, removes it and so stops the sound.
- */
-@SuppressLint("SetJavaScriptEnabled")
+/** Whether the launcher is on screen with no game running. Menu music, the YouTube player and the animated background all stop when it is false. */
+internal object UiPower {
+    var gameRunning by mutableStateOf(false)
+}
+
 @Composable
-private fun YouTubeMusic(target: String, allowed: Boolean) {
+internal fun rememberUiActive(): Boolean {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    var resumed by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
     DisposableEffect(lifecycle) {
         val observer = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) foreground = true
-            if (event == Lifecycle.Event.ON_PAUSE) foreground = false
+            if (event == Lifecycle.Event.ON_RESUME) resumed = true
+            if (event == Lifecycle.Event.ON_PAUSE) resumed = false
         }
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
+    return resumed && !UiPower.gameRunning
+}
+
+/**
+ * Plays the YouTube link in YouTube's embedded player. The player is a 200 x 200 view in a corner; with the Aero themes it is placed
+ * beneath the animated background so nothing shows, and any other theme draws it on top. Leaving the launcher, starting a game or
+ * playing the intro removes it, which stops the sound.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+internal fun YouTubeLayer() {
+    val target = MenuMediaStore.youtube ?: return
+    val active = rememberUiActive() && !MenuMediaStore.introPlaying
     val level = MenuMediaStore.volume
     val web = remember { arrayOfNulls<WebView>(1) }
     LaunchedEffect(level) { web[0]?.evaluateJavascript("setVol($level)", null) }
-    if (!allowed || !foreground) return
+    if (!active) return
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
         AndroidView(
             modifier = Modifier.padding(12.dp).size(200.dp).clip(RoundedCornerShape(14.dp)),
@@ -254,6 +273,7 @@ private fun YouTubeMusic(target: String, allowed: Boolean) {
                     settings.domStorageEnabled = true
                     settings.mediaPlaybackRequiresUserGesture = false
                     setBackgroundColor(android.graphics.Color.BLACK)
+                    setOnTouchListener { _, _ -> true }
                     web[0] = this
                     loadDataWithBaseURL("https://" + viewContext.packageName, youtubeHtml(target, level), "text/html", "utf-8", null)
                 }
@@ -363,7 +383,7 @@ private fun MenuMusic(allowed: Boolean) {
         lifecycle.addObserver(observer)
         onDispose { lifecycle.removeObserver(observer) }
     }
-    val active = file != null && allowed && foreground
+    val active = file != null && allowed && foreground && !UiPower.gameRunning
     val holder = remember { arrayOfNulls<MediaPlayer>(1) }
     val resumeAt = remember(file) { intArrayOf(0) }
     DisposableEffect(file, active) {

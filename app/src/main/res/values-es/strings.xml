@@ -4283,8 +4283,8 @@
     <string name="native_games_empty">Aún no hay juegos nativos. Añade juegos de Android que ya tengas instalados en este dispositivo.</string>
     <string name="native_app_detail">App de Android</string>
     <string name="menu_youtube">Música de YouTube</string>
-    <string name="menu_youtube_hint_none">Pega un enlace de YouTube o YouTube Music (video o lista) para usarlo como música de menú. YouTube exige que su reproductor sea visible, así que aparece uno pequeño en la esquina mientras suena.</string>
-    <string name="menu_youtube_hint_set">Suena desde YouTube mientras el launcher está en pantalla. El reproductor pequeño de la esquina lo exige YouTube. Se detiene al iniciar un juego. Elegir un archivo de música lo reemplaza.</string>
+    <string name="menu_youtube_hint_none">Pega un enlace de YouTube o YouTube Music (video o lista) para usarlo como música de menú. Suena desde el reproductor incrustado de YouTube, que corre detrás del fondo y se detiene al iniciar un juego.</string>
+    <string name="menu_youtube_hint_set">Suena desde YouTube mientras el launcher está en pantalla. Se detiene al iniciar un juego. Elegir un archivo de música lo reemplaza.</string>
     <string name="menu_youtube_link">Enlace de YouTube</string>
     <string name="menu_youtube_use">Usar enlace</string>
     <string name="menu_youtube_invalid">Ese enlace de YouTube no es válido.</string>

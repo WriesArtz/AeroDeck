@@ -138,8 +138,9 @@ private val WeedBases = floatArrayOf(0.02f, 0.06f, 0.10f, 0.14f, 0.86f, 0.90f, 0
 private fun rememberAeroSeconds(): State<Float> {
     val systemAnimates = remember { ValueAnimator.areAnimatorsEnabled() }
     val speed = AeroStyle.motion / 100f
-    return produceState(0f, systemAnimates, speed > 0f) {
-        if (!systemAnimates || speed <= 0f) return@produceState
+    val active = rememberUiActive()
+    return produceState(0f, systemAnimates, speed > 0f, active) {
+        if (!systemAnimates || speed <= 0f || !active) return@produceState
         var origin = -1L
         var last = 0L
         while (isActive) {
@@ -326,6 +327,13 @@ private fun TextureView.cropToFill(videoWidth: Int, videoHeight: Int) {
 @Composable
 private fun AeroVideoBackdrop(file: File, modifier: Modifier) {
     val player = remember(file) { arrayOfNulls<MediaPlayer>(1) }
+    val active = rememberUiActive()
+    LaunchedEffect(active) {
+        runCatching {
+            val mp = player[0] ?: return@runCatching
+            if (active) mp.start() else if (mp.isPlaying) mp.pause()
+        }
+    }
     val size = remember(file) { intArrayOf(0, 0) }
     DisposableEffect(file) {
         onDispose {
@@ -405,13 +413,17 @@ private fun startIfAnimated(drawable: Drawable) {
 @Composable
 private fun AeroImageBackdrop(file: File, modifier: Modifier) {
     val drawable by produceState<Drawable?>(null, file) { value = withContext(Dispatchers.IO) { decodeBackdropImage(file) } }
+    val active = rememberUiActive()
     AndroidView(
         modifier = modifier.fillMaxSize(),
         factory = { viewContext -> ImageView(viewContext).apply { scaleType = ImageView.ScaleType.CENTER_CROP } },
         update = { view ->
             val shown = drawable
             view.setImageDrawable(shown)
-            if (shown != null) startIfAnimated(shown)
+            if (shown != null) {
+                if (active) startIfAnimated(shown)
+                else if (Build.VERSION.SDK_INT >= 28 && shown is AnimatedImageDrawable) shown.stop()
+            }
         },
     )
 }

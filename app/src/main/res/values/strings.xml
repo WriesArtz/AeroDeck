@@ -4584,8 +4584,8 @@
     <string name="native_games_empty">No native games yet. Add Android games already installed on this device.</string>
     <string name="native_app_detail">Android app</string>
     <string name="menu_youtube">YouTube music</string>
-    <string name="menu_youtube_hint_none">Paste a YouTube or YouTube Music link (video or playlist) to use it as menu music. YouTube requires its player to stay visible, so a small player shows in the corner while it plays.</string>
-    <string name="menu_youtube_hint_set">Playing from YouTube while the launcher is on screen. The small player in the corner is required by YouTube. It stops when a game starts. Setting a music file replaces it.</string>
+    <string name="menu_youtube_hint_none">Paste a YouTube or YouTube Music link (video or playlist) to use it as menu music. It plays from YouTube's embedded player, which runs behind the background and stops when a game starts.</string>
+    <string name="menu_youtube_hint_set">Playing from YouTube while the launcher is on screen. It stops when a game starts. Choosing a music file replaces it.</string>
     <string name="menu_youtube_link">YouTube link</string>
     <string name="menu_youtube_use">Use link</string>
     <string name="menu_youtube_invalid">That is not a valid YouTube link.</string>

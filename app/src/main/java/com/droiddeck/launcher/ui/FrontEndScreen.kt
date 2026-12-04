@@ -468,6 +468,7 @@ internal suspend fun focusSoon(target: () -> FocusRequester) {
 fun FrontEndScreen(s: FrontEndState, a: FrontEndActions, page: (@Composable () -> Unit)? = null) {
     val frontFocus = remember { FrontFocus() }
     androidx.compose.runtime.SideEffect { RunningBuild.channel = s.updates.follow.channel }
+    androidx.compose.runtime.SideEffect { UiPower.gameRunning = s.sessionRunning }
     val textInput = androidx.compose.ui.platform.LocalTextInputService.current
     val bottomTextInput = remember(textInput) { textInput?.let { androidx.compose.ui.text.input.TextInputService(BottomScreenTextInput(it)) } }
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().pointerInput(Unit) {
@@ -708,7 +709,10 @@ private fun FrontEndScreenBody(s: FrontEndState, a: FrontEndActions, page: (@Com
             .windowInsetsPadding(if (s.launcherFullscreen) WindowInsets.displayCutout else WindowInsets.systemBars)
             .onFocusChanged { anyFocused = it.hasFocus },
     ) {
-        if (Themes.isAero(LocalPalette.current.id)) AeroBackdrop()
+        if (Themes.isAero(LocalPalette.current.id)) {
+            YouTubeLayer()
+            AeroBackdrop()
+        }
         val bottomNavigation = maxHeight > maxWidth
         LaunchedEffect(processSettingsPageVisible) {
             if (processSettingsPageVisible) return@LaunchedEffect
