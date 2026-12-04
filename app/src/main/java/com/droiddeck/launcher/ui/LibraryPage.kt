@@ -197,7 +197,7 @@ internal fun librarySources(
 
 internal fun alwaysLibraryTabs(signedIn: Collection<Store>, stores: Boolean, soundMode: Boolean): Set<String> =
     (if (soundMode) emptyList() else signedIn.map { it.librarySource }).toSet() +
-        listOfNotNull(Library.ADDED.takeIf { stores }, Store.BATTLENET.id.takeIf { stores })
+        listOfNotNull(Library.ADDED.takeIf { stores }, LIBRARY_NATIVE.takeIf { stores }, Store.BATTLENET.id.takeIf { stores })
 
 internal object LibraryDisplay {
     const val DEFAULT_LEVEL = 2
@@ -636,7 +636,9 @@ private fun LibraryGrid(
     // A search that matches nothing keeps the toolbar, so the search can still be cleared.
     val customEmpty = !soundMode && source == Library.ADDED && visible.isEmpty() && hiddenUninstalled == 0 && LibraryView.query.isBlank()
     val splash = !soundMode && (signInStore != null || customEmpty)
-    val showHeader = !splash || source == Store.BATTLENET.id
+    val showHeader = (!splash || source == Store.BATTLENET.id) && source != LIBRARY_NATIVE
+    val nativeGames = if (source == LIBRARY_NATIVE) rememberNativeApps(NativeApps.GAMES) else emptyList()
+    var pickingNative by remember { mutableStateOf(false) }
     val headerItems = (if (showHeader) 2 else 1) + (if (sizesPending) 1 else 0) + syncing.size
     val expanded = showUninstalled == true
     val notInstalled = if (expanded) visible.count { !it.installed } else hiddenUninstalled
@@ -786,7 +788,8 @@ private fun LibraryGrid(
             }
         }
         val empty = emptyText
-        if (customEmpty) item(key = "custom-empty", span = { GridItemSpan(maxLineSpan) }) {
+        if (source == LIBRARY_NATIVE) nativeGamesSection(nativeGames, onAdd = { pickingNative = true }, onLaunch = { a.onAndroidApp(it, null) })
+        else if (customEmpty) item(key = "custom-empty", span = { GridItemSpan(maxLineSpan) }) {
             val art = remember { wallArt() }
             Box(Modifier.padding(top = 4.dp, bottom = 16.dp)) { CustomGamesCard(splashHeight, art) }
         }
@@ -810,6 +813,7 @@ private fun LibraryGrid(
             items(trackHits, key = { "track:${it.ref.path}" }, span = { GridItemSpan(maxLineSpan) }, contentType = { "track" }) { hit -> TrackHitRow(hit, onPlayHit) }
         }
     }
+    if (pickingNative) NativeAppPicker(NativeApps.GAMES) { pickingNative = false }
 }
 
 @Composable
@@ -935,6 +939,7 @@ private fun LibraryFilters(sources: List<String>, source: String, onSource: (Str
                         val label = when (id) {
                             LIBRARY_ALL -> stringResource(R.string.stores_tab_all)
                             Library.ADDED -> stringResource(R.string.library_custom_games)
+                            LIBRARY_NATIVE -> stringResource(R.string.native_games_title)
                             LIBRARY_FAVORITES -> stringResource(R.string.soundtracks_favorites)
                             LIBRARY_HIDDEN -> stringResource(R.string.apps_filter_hidden)
                             else -> store?.shortLabel ?: sourceLabel(id)
@@ -967,6 +972,7 @@ private fun LibraryFilters(sources: List<String>, source: String, onSource: (Str
 private fun sourceTitle(src: String): String = when (src) {
     LIBRARY_ALL -> stringResource(R.string.library_all_games)
     Library.ADDED -> stringResource(R.string.library_custom_games)
+    LIBRARY_NATIVE -> stringResource(R.string.native_games_title)
     LIBRARY_FAVORITES -> stringResource(R.string.soundtracks_favorites)
     LIBRARY_HIDDEN -> stringResource(R.string.apps_filter_hidden)
     else -> Store.byId(src)?.label ?: sourceLabel(src)
@@ -1018,7 +1024,7 @@ private fun sourceDot(src: String): Color? {
         )
         src == LIBRARY_FAVORITES -> FavoritesColours.dot
         src == LIBRARY_HIDDEN -> HIDDEN_DOT
-        src == Library.SOURCE_STEAM || src == Library.ADDED || src == Library.SOURCE_COLLECTION -> sourceColours(src).dot
+        src == Library.SOURCE_STEAM || src == Library.ADDED || src == LIBRARY_NATIVE || src == Library.SOURCE_COLLECTION -> sourceColours(src).dot
         else -> null
     }
 }

@@ -4271,4 +4271,21 @@
     <string name="glasses_shortcut_group">Acceso directo en el juego</string>
     <string name="glasses_show_shortcut">Mostrar acceso directo de Smart Glasses</string>
     <string name="glasses_show_shortcut_hint">Mostrar el botón flotante de Smart Glasses sobre el juego.</string>
+    <string name="native_games_title">Juegos nativos</string>
+    <string name="native_apps_title">Apps nativas</string>
+    <string name="native_add">Añadir app nativa</string>
+    <string name="native_picker_title">Elige apps de Android instaladas</string>
+    <string name="native_picker_hint">Toca una app para añadir o quitar su acceso directo. Se abre como cualquier app de Android.</string>
+    <string name="native_search">Buscar apps</string>
+    <string name="native_loading">Cargando apps…</string>
+    <string name="native_no_matches">Ninguna app coincide.</string>
+    <string name="native_done">Listo</string>
+    <string name="native_games_empty">Aún no hay juegos nativos. Añade juegos de Android que ya tengas instalados en este dispositivo.</string>
+    <string name="native_app_detail">App de Android</string>
+    <string name="menu_youtube">Música de YouTube</string>
+    <string name="menu_youtube_hint_none">Pega un enlace de YouTube o YouTube Music (video o lista) para usarlo como música de menú. YouTube exige que su reproductor sea visible, así que aparece uno pequeño en la esquina mientras suena.</string>
+    <string name="menu_youtube_hint_set">Suena desde YouTube mientras el launcher está en pantalla. El reproductor pequeño de la esquina lo exige YouTube. Se detiene al iniciar un juego. Elegir un archivo de música lo reemplaza.</string>
+    <string name="menu_youtube_link">Enlace de YouTube</string>
+    <string name="menu_youtube_use">Usar enlace</string>
+    <string name="menu_youtube_invalid">Ese enlace de YouTube no es válido.</string>
 </resources>

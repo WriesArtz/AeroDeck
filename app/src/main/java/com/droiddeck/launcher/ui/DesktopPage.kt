@@ -45,6 +45,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.outlined.Android
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -110,6 +111,7 @@ internal fun DesktopPage(s: FrontEndState, a: FrontEndActions, modifier: Modifie
     val installed = s.emulators.filter { it.installed }
     val apps = UserAppsState.items
     var adding by rememberSaveable { mutableStateOf(false) }
+    var pickingNative by rememberSaveable { mutableStateOf(false) }
     val mode = SessionService.MODE_DESKTOP
     val tabs = DESKTOP_TABS.map { it to sheetTabLabel(it) }
     val open = if (s.desktopInstalled) stringResource(R.string.content_open_desktop) else stringResource(R.string.content_install_open_desktop)
@@ -151,6 +153,7 @@ internal fun DesktopPage(s: FrontEndState, a: FrontEndActions, modifier: Modifie
             ) {
                 HeroIconButton(Icons.Outlined.Storefront, stringResource(R.string.flathub_name), FlathubTeal, "desktop:flathub") { at -> openFrom(at, null, "store") }
                 HeroIconButton(Icons.Filled.Add, stringResource(R.string.user_apps_add), null, "desktop:add") { if (!s.busy) adding = true }
+                HeroIconButton(Icons.Outlined.Android, stringResource(R.string.native_add), Color(0xFF3DDC84), "desktop:native") { pickingNative = true }
                 if (s.desktopPresent) UninstallDesktop(enabled = !s.runtimeActionsBlocked, onUninstall = a.onRemoveDesktop)
             }
         },
@@ -162,6 +165,7 @@ internal fun DesktopPage(s: FrontEndState, a: FrontEndActions, modifier: Modifie
             ))
         },
     )
+    if (pickingNative) NativeAppPicker(NativeApps.APPS) { pickingNative = false }
     if (adding && !s.busy) AddAppDialog(s.ready, onDismiss = { adding = false }) { request, label -> UserAppsState.add(ctx, request, label) }
 }
 
@@ -178,7 +182,8 @@ private fun DesktopDock(
     val narrow = LocalNarrowPane.current
     val available = s.emulators.filter { !it.installed }
     val flatpaks = com.droiddeck.launcher.store.StoreState.installed.filter { f -> apps.none { it.key == "flatpak:${f.id}" } }
-    val keys = installed.map { "emu:${it.id}" } + apps.map { "user:${it.key}" } + flatpaks.map { "flatpak:${it.id}" }
+    val nativeApps = rememberNativeApps(NativeApps.APPS)
+    val keys = installed.map { "emu:${it.id}" } + apps.map { "user:${it.key}" } + flatpaks.map { "flatpak:${it.id}" } + nativeApps.map { "native:${it.key}" }
     var lastAt by remember { mutableStateOf<Rect?>(null) }
     var dockAt by remember { mutableStateOf<Rect?>(null) }
     val seen = remember { mutableSetOf<String>() }
@@ -205,6 +210,7 @@ private fun DesktopDock(
                             val e = installed.firstOrNull { "emu:${it.id}" == k }
                             val flatpak = flatpaks.firstOrNull { "flatpak:${it.id}" == k }
                             val app = apps.firstOrNull { "user:${it.key}" == k }
+                            val nat = nativeApps.firstOrNull { "native:${it.key}" == k }
                             if (e != null) {
                                 val system = if (e.systemRes != 0) stringResource(e.systemRes) else e.system.replaceFirstChar { c -> c.uppercase() }
                                 DesktopCard(
@@ -220,6 +226,8 @@ private fun DesktopDock(
                                 openFrom(at, flatpak.icon, "store")
                             } else if (app != null) DesktopCard(k, app.name, stringResource(app.kind.label()), art = app.icon, fallback = if (app.kind == UserApps.Kind.SCRIPT) Icons.Outlined.Terminal else Icons.Outlined.Apps, first = i == 0) { at ->
                                 openFrom(at, app.icon, k)
+                            } else if (nat != null) DesktopCard(k, nat.label, stringResource(R.string.native_app_detail), art = nat.icon, first = i == 0) { _ ->
+                                a.onAndroidApp(nat, null)
                             }
                         }
                     }

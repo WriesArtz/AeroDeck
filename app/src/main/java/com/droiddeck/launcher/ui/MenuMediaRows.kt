@@ -6,6 +6,10 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -33,9 +37,10 @@ internal fun MenuMediaRows() {
         stringResource(if (MenuMediaStore.music == null) R.string.menu_music_hint_none else R.string.menu_music_hint_set),
         MenuMediaStore.music != null,
     )
+    YouTubeRow()
     SliderRow(
         stringResource(R.string.menu_music_volume), null,
-        MenuMediaStore.volume, 0..100, step = 5, enabled = MenuMediaStore.music != null, format = { "$it%" },
+        MenuMediaStore.volume, 0..100, step = 5, enabled = MenuMediaStore.music != null || MenuMediaStore.youtube != null, format = { "$it%" },
     ) { MenuMediaStore.setVolume(context, it) }
 }
 
@@ -66,6 +71,31 @@ private fun PickRow(kind: MenuMediaStore.Kind, mime: String, label: String, hint
                 enabled = !working,
             ) { picker.launch(arrayOf(mime)) }
             if (has) SecondaryButton(stringResource(R.string.menu_media_remove), enabled = !working) { MenuMediaStore.clear(context, kind) }
+        }
+    }
+}
+
+@Composable
+private fun YouTubeRow() {
+    val context = LocalContext.current.applicationContext
+    var link by rememberSaveable { mutableStateOf("") }
+    val has = MenuMediaStore.youtube != null
+    fun apply() {
+        if (MenuMediaStore.setYoutube(context, link)) link = ""
+        else Toast.makeText(context, context.getString(R.string.menu_youtube_invalid), Toast.LENGTH_LONG).show()
+    }
+    SettingsRow(
+        stringResource(R.string.menu_youtube),
+        stringResource(if (has) R.string.menu_youtube_hint_set else R.string.menu_youtube_hint_none),
+        stacked = true,
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            AdbTextField(
+                link, { link = it.take(200) }, stringResource(R.string.menu_youtube_link), KeyboardType.Uri, ImeAction.Done,
+                modifier = Modifier.weight(1f), placeholder = "https://youtu.be/...", compact = true, onDone = { apply() },
+            )
+            SecondaryButton(stringResource(R.string.menu_youtube_use), enabled = link.isNotBlank()) { apply() }
+            if (has) SecondaryButton(stringResource(R.string.menu_media_remove)) { MenuMediaStore.clearYoutube(context) }
         }
     }
 }

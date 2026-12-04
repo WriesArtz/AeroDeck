@@ -1,5 +1,6 @@
 package com.droiddeck.launcher.ui
 
+import android.annotation.SuppressLint
 import android.content.Context
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
@@ -8,12 +9,16 @@ import android.media.MediaPlayer
 import android.net.Uri
 import android.view.Surface
 import android.view.TextureView
+import android.webkit.WebView
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +28,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -63,6 +71,10 @@ object MenuMediaStore {
     var volume by mutableIntStateOf(DEFAULT_VOLUME)
         private set
 
+    /** "v:<video id>" or "p:<playlist id>" when the menu music comes from a YouTube link. */
+    var youtube by mutableStateOf<String?>(null)
+        private set
+
     /** Set once the intro has started in this process, so recreating the screen does not replay it. */
     var introStarted = false
 
@@ -74,6 +86,20 @@ object MenuMediaStore {
         intro = SessionPrefs.menuMediaPath(context, Kind.INTRO.key)?.let(::File)?.takeIf { it.isFile }
         music = SessionPrefs.menuMediaPath(context, Kind.MUSIC.key)?.let(::File)?.takeIf { it.isFile }
         volume = SessionPrefs.aeroSetting(context, "musicVolume", DEFAULT_VOLUME).coerceIn(0, 100)
+        youtube = SessionPrefs.menuMediaPath(context, "youtube")?.takeIf { it.startsWith("v:") || it.startsWith("p:") }
+    }
+
+    fun setYoutube(context: Context, link: String): Boolean {
+        val target = parseYoutube(link) ?: return false
+        clear(context, Kind.MUSIC)
+        SessionPrefs.setMenuMediaPath(context, "youtube", target)
+        youtube = target
+        return true
+    }
+
+    fun clearYoutube(context: Context) {
+        SessionPrefs.setMenuMediaPath(context, "youtube", null)
+        youtube = null
     }
 
     fun setVolume(context: Context, value: Int) {
@@ -85,7 +111,10 @@ object MenuMediaStore {
         val result = withContext(Dispatchers.IO) { copyIn(context, kind, uri) }
         if (result !is File) return result as Result
         SessionPrefs.setMenuMediaPath(context, kind.key, result.absolutePath)
-        if (kind == Kind.INTRO) intro = result else music = result
+        if (kind == Kind.INTRO) intro = result else {
+            music = result
+            clearYoutube(context)
+        }
         return Result.OK
     }
 
@@ -145,7 +174,97 @@ internal fun MenuMediaHost() {
         mutableStateOf(start)
     }
     if (playing && intro != null) IntroVideo(intro) { playing = false }
-    MenuMusic(allowed = !(playing && intro != null))
+    val allowed = !(playing && intro != null)
+    val link = MenuMediaStore.youtube
+    if (link != null) YouTubeMusic(link, allowed) else MenuMusic(allowed)
+}
+
+private val VIDEO_ID = Regex("^[A-Za-z0-9_-]{11}$")
+private val LIST_ID = Regex("^[A-Za-z0-9_-]{10,64}$")
+
+/** Reads a YouTube, YouTube Music or youtu.be link into "v:<video id>" or "p:<playlist id>". Auto-generated mixes (RD…) fall back to the video. */
+internal fun parseYoutube(input: String): String? {
+    val text = input.trim()
+    if (text.isEmpty()) return null
+    val uri = runCatching { java.net.URI(if (text.startsWith("http", ignoreCase = true)) text else "https://$text") }.getOrNull() ?: return null
+    val host = uri.host?.lowercase()?.removePrefix("www.")?.removePrefix("m.") ?: return null
+    val path = uri.path.orEmpty().split('/').filter { it.isNotEmpty() }
+    val query = uri.rawQuery.orEmpty().split('&').mapNotNull { part -> part.split('=', limit = 2).takeIf { it.size == 2 }?.let { it[0] to it[1] } }.toMap()
+    val video = when (host) {
+        "youtu.be" -> path.firstOrNull()
+        "youtube.com", "music.youtube.com" -> when (path.firstOrNull()) {
+            "watch" -> query["v"]
+            "shorts", "embed", "live", "v" -> path.getOrNull(1)
+            else -> null
+        }
+        else -> return null
+    }?.takeIf { VIDEO_ID.matches(it) }
+    val list = query["list"]?.takeIf { LIST_ID.matches(it) && !it.startsWith("RD") }
+    return when {
+        list != null -> "p:$list"
+        video != null -> "v:$video"
+        else -> null
+    }
+}
+
+private fun youtubeHtml(target: String, volume: Int): String {
+    val playlist = target.startsWith("p:")
+    val id = target.drop(2)
+    val source = if (playlist) "playerVars:{listType:'playlist',list:'$id',autoplay:1,playsinline:1,rel:0,loop:1}"
+    else "videoId:'$id',playerVars:{autoplay:1,playsinline:1,rel:0,loop:1,playlist:'$id'}"
+    return "<!doctype html><html><head><meta name='viewport' content='width=device-width,initial-scale=1'>" +
+        "<style>html,body{margin:0;height:100%;background:#000}#p{width:100%;height:100%}</style></head><body><div id='p'></div>" +
+        "<script src='https://www.youtube.com/iframe_api'></script><script>" +
+        "var player;" +
+        "function onYouTubeIframeAPIReady(){player=new YT.Player('p',{width:'100%',height:'100%',$source," +
+        "events:{onReady:function(e){e.target.setVolume($volume);e.target.playVideo();}}});}" +
+        "function setVol(v){if(player&&player.setVolume){player.setVolume(v);}}" +
+        "</script></body></html>"
+}
+
+/**
+ * Plays the YouTube link in YouTube's own embedded player. YouTube requires that player to stay visible (at least 200 x 200), so it sits
+ * in a corner while the music plays; leaving the launcher, or starting the intro, removes it and so stops the sound.
+ */
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun YouTubeMusic(target: String, allowed: Boolean) {
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    var foreground by remember { mutableStateOf(lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) }
+    DisposableEffect(lifecycle) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) foreground = true
+            if (event == Lifecycle.Event.ON_PAUSE) foreground = false
+        }
+        lifecycle.addObserver(observer)
+        onDispose { lifecycle.removeObserver(observer) }
+    }
+    val level = MenuMediaStore.volume
+    val web = remember { arrayOfNulls<WebView>(1) }
+    LaunchedEffect(level) { web[0]?.evaluateJavascript("setVol($level)", null) }
+    if (!allowed || !foreground) return
+    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.BottomEnd) {
+        AndroidView(
+            modifier = Modifier.padding(12.dp).size(200.dp).clip(RoundedCornerShape(14.dp)),
+            factory = { viewContext ->
+                WebView(viewContext).apply {
+                    isFocusable = false
+                    isFocusableInTouchMode = false
+                    settings.javaScriptEnabled = true
+                    settings.domStorageEnabled = true
+                    settings.mediaPlaybackRequiresUserGesture = false
+                    setBackgroundColor(android.graphics.Color.BLACK)
+                    web[0] = this
+                    loadDataWithBaseURL("https://" + viewContext.packageName, youtubeHtml(target, level), "text/html", "utf-8", null)
+                }
+            },
+            onRelease = {
+                it.stopLoading()
+                it.destroy()
+                web[0] = null
+            },
+        )
+    }
 }
 
 private fun TextureView.fitInside(videoWidth: Int, videoHeight: Int) {
