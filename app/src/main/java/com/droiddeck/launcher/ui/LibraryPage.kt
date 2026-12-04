@@ -973,6 +973,7 @@ internal fun LibraryFilters(sources: List<String>, source: String, onSource: (St
 private fun librarySourceChipLabel(id: String): String = when (id) {
     LIBRARY_ALL -> stringResource(R.string.stores_tab_all)
     Library.ADDED -> stringResource(R.string.library_custom_games)
+    LIBRARY_NATIVE -> stringResource(R.string.native_games_title)
     LIBRARY_FAVORITES -> stringResource(R.string.soundtracks_favorites)
     LIBRARY_HIDDEN -> stringResource(R.string.apps_filter_hidden)
     else -> Store.byId(id)?.shortLabel ?: sourceLabel(id)
