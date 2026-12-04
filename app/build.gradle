@@ -346,6 +346,7 @@ def rustCrateDir = layout.projectDirectory.dir('src/main/rust/stores')
 def rustJniLibsDir = layout.buildDirectory.dir('rustJniLibs')
 def skipRust = (project.findProperty('skipRust')
     ?: localBuildOptions.getProperty('droiddeck.skipRust', 'false')).toString().toBoolean()
+def rustupBin = new File("${System.getProperty('user.home')}/.cargo/bin/rustup").with { it.canExecute() ? it.absolutePath : 'rustup' }
 def buildRustStores = tasks.register('buildRustStores', Exec) {
     description = 'Cross-compiles the store download engines (libdroiddeckstores.so) with cargo-ndk.'
     onlyIf { !skipRust }
@@ -356,7 +357,7 @@ def buildRustStores = tasks.register('buildRustStores', Exec) {
     inputs.property('ndkVersion', android.ndkVersion)
     if (!skipRust) inputs.property('rustToolchain', providers.exec {
         environment 'PATH', "${System.getProperty('user.home')}/.cargo/bin${File.pathSeparator}${System.getenv('PATH')}"
-        commandLine 'rustup', 'run', 'stable', 'rustc', '-Vv'
+        commandLine rustupBin, 'run', 'stable', 'rustc', '-Vv'
     }.standardOutput.asText)
     outputs.dir(rustJniLibsDir)
     workingDir rustCrateDir
@@ -365,9 +366,10 @@ def buildRustStores = tasks.register('buildRustStores', Exec) {
     environment 'ANDROID_NDK_HOME', android.ndkDirectory.absolutePath
     environment 'CARGO_TERM_COLOR', 'never'
     if (!skipRust) environment 'RUSTC', providers.exec {
-        commandLine 'rustup', 'which', '--toolchain', 'stable', 'rustc'
+        environment 'PATH', "${System.getProperty('user.home')}/.cargo/bin${File.pathSeparator}${System.getenv('PATH')}"
+        commandLine rustupBin, 'which', '--toolchain', 'stable', 'rustc'
     }.standardOutput.asText.get().trim()
-    commandLine 'rustup', 'run', 'stable', 'cargo', 'ndk', '--target', 'arm64-v8a', '--platform', '26',
+    commandLine rustupBin, 'run', 'stable', 'cargo', 'ndk', '--target', 'arm64-v8a', '--platform', '26',
         '--output-dir', rustJniLibsDir.get().asFile.absolutePath,
         'build', '--release', '--locked'
 }
